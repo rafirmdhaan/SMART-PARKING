@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="Dashboard monitoring Smart Parking berbasis ESP32 dan Firebase Realtime Database." />
+  <title>SmartPark — Smart Parking IoT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <main id="loginScreen" class="login-screen">
+    <div class="login-backdrop"></div>
+    <section class="login-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">SP<span>+</span></div>
+        <div><strong>SmartPark</strong><small>SMART PARKING IOT</small></div>
+      </div>
+      <div class="login-illustration" aria-hidden="true">
+        <div class="road-line"></div>
+        <div class="parking-p">P</div>
+        <div class="mini-car car-one"></div>
+        <div class="mini-car car-two"></div>
+        <div class="sensor-pulse"></div>
+      </div>
+      <div id="accessChoicePanel">
+        <p class="eyebrow">WELCOME TO SMARTPARK</p>
+        <h1>Parkir lebih<br /><span>praktis.</span></h1>
+        <p class="login-description">Pilih jenis akses untuk membuka dashboard Smart Parking.</p>
+        <div class="access-choice-actions">
+          <button id="userAccessButton" class="btn btn-primary access-button" type="button"><span><strong>Masuk sebagai User</strong><small>Pantau slot dan status parkir tanpa login</small></span><b aria-hidden="true">→</b></button>
+          <button id="adminAccessButton" class="btn btn-secondary access-button" type="button"><span><strong>Masuk sebagai Admin</strong><small>Login untuk mengelola dan mengontrol gerbang</small></span><b aria-hidden="true">→</b></button>
+        </div>
+        <p class="access-note">Mode User hanya dapat melihat informasi. Kontrol gerbang hanya tersedia untuk Admin.</p>
+      </div>
+      <div id="adminLoginPanel" class="hidden">
+        <button id="backAccessButton" class="back-access-button" type="button">← Kembali pilih akses</button>
+        <p class="eyebrow admin-eyebrow">ADMINISTRATOR ACCESS</p>
+        <h1>Login <span>Admin.</span></h1>
+        <p class="login-description">Masuk dengan akun Admin yang sudah didaftarkan di Firebase Authentication.</p>
+        <form id="loginForm" class="login-form">
+          <label for="emailInput">Email Admin</label>
+          <div class="input-wrap"><span class="input-icon">✉</span><input id="emailInput" type="email" autocomplete="username" placeholder="admin@email.com" required /></div>
+          <label for="passwordInput">Password</label>
+          <div class="input-wrap"><span class="input-icon">⌑</span><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Masukkan password" required /><button id="togglePassword" class="password-toggle" type="button" aria-label="Tampilkan password">Lihat</button></div>
+          <button id="loginButton" class="btn btn-primary login-submit" type="submit"><span>Masuk ke Dashboard</span><span aria-hidden="true">→</span></button>
+        </form>
+        <p id="loginMessage" class="login-message" role="status"></p>
+        <div class="login-foot"><span class="secure-dot"></span> Login aman melalui Firebase Authentication</div>
+      </div>
+    </section>
+    <aside class="login-side-copy">
+      <div class="side-copy-top"><span class="live-pill"><i></i> IOT MONITORING</span><span>ESP32-S3 · FIREBASE</span></div>
+      <div class="side-copy-main"><span class="big-outline">P</span><p>SMART PARKING<br /><strong>MANAGEMENT SYSTEM</strong></p><small>Pantau dua slot parkir dan kendalikan gerbang dalam satu dashboard.</small></div>
+      <div class="side-copy-bottom"><span>REAL-TIME STATUS</span><span>SECURE ACCESS</span><span>2 PARKING SLOTS</span></div>
+    </aside>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main id="dashboardScreen" class="app-shell hidden">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">SP<span>+</span></div>
+        <div class="brand-name"><strong>SmartPark</strong><small>SMART PARKING IOT</small></div>
+        <button id="closeSidebar" class="icon-button mobile-only" type="button" aria-label="Tutup menu">×</button>
+      </div>
+
+      <div class="sidebar-caption">MENU UTAMA</div>
+      <nav class="side-nav" aria-label="Navigasi dashboard">
+        <a class="nav-link active" href="#overview"><span class="nav-symbol">◫</span> Ringkasan</a>
+        <a class="nav-link" href="#parking"><span class="nav-symbol">▦</span> Slot Parkir</a>
+        <a class="nav-link" href="#sensors"><span class="nav-symbol">⌁</span> Monitoring Sensor</a>
+        <a class="nav-link" href="#activity"><span class="nav-symbol">◷</span> Log Aktivitas</a>
+        <a class="nav-link" href="#settings"><span class="nav-symbol">⚙</span> Pengaturan</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="device-mini-card">
+          <div class="device-mini-top"><span class="mini-pulse" id="sidebarDeviceDot"></span><span>STATUS PERANGKAT</span></div>
+          <strong id="sidebarDeviceText">Menunggu ESP32</strong>
+          <small>ESP32-S3 · Firebase</small>
+        </div>
+        <div class="profile-card">
+          <div class="avatar" id="userAvatar">U</div>
+          <div class="profile-meta"><strong id="userEmailLabel">Pengunjung</strong><small id="userRoleLabel">User</small></div>
+          <button id="logoutButton" class="logout-button" type="button" title="Keluar" aria-label="Keluar">⇥</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuButton" class="icon-button menu-button" type="button" aria-label="Buka menu">☰</button>
+          <div><p class="eyebrow">SMART PARKING MANAGEMENT</p><h1>Dashboard</h1></div>
+        </div>
+        <div class="topbar-right">
+          <div class="connection-pill"><span id="deviceDot" class="connection-dot"></span><span id="deviceStatusText">Mengecek koneksi...</span></div>
+          <div class="role-chip" id="roleChip">USER</div>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+        <section id="overview" class="welcome-banner section-anchor">
+          <div class="welcome-copy">
+            <p class="eyebrow">WELCOME TO SMARTPARK</p>
+            <h2>Parkir lebih <span>praktis</span>,<br />monitoring lebih mudah.</h2>
+            <p>Pantau ketersediaan dua slot parkir dan kondisi gerbang dari satu tempat.</p>
+            <div class="welcome-tags"><span><i></i> ESP32 CONNECTED SYSTEM</span><span>LIVE DATABASE</span></div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="art-ring ring-a"></div><div class="art-ring ring-b"></div>
+            <div class="art-p-sign">P</div><div class="art-car"><span></span></div>
+            <div class="art-slot art-slot-one">A1</div><div class="art-slot art-slot-two">A2</div>
+          </div>
+          <div class="welcome-update"><span>PEMBARUAN TERAKHIR</span><strong id="lastUpdate">Belum ada data</strong></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Ringkasan parkir">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">TOTAL SLOT</span><span class="stat-icon blue">▦</span></div><div class="stat-value">2</div><div class="stat-foot"><span class="foot-dot blue-dot"></span> Kapasitas parkir</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">SLOT KOSONG</span><span class="stat-icon green">✓</span></div><div id="availableCount" class="stat-value">--</div><div class="stat-foot"><span class="foot-dot green-dot"></span> Siap digunakan</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">SLOT TERISI</span><span class="stat-icon orange">▣</span></div><div id="occupiedCount" class="stat-value">--</div><div class="stat-foot"><span class="foot-dot orange-dot"></span> Kendaraan terdeteksi</div></article>
+          <article class="stat-card system-stat"><div class="stat-top"><span class="stat-label">STATUS SISTEM</span><span class="stat-icon violet">⌁</span></div><div id="systemState" class="stat-value status-value">OFFLINE</div><div id="systemHint" class="stat-foot">Menunggu data ESP32</div></article>
+        </section>
+
+        <section class="section-heading section-anchor" id="parking"><div><p class="eyebrow">LIVE MONITORING</p><h2>Area Parkir</h2><p class="section-subtitle">Kondisi setiap slot berdasarkan pembacaan sensor IR.</p></div><div class="legend"><span><i class="legend-dot free"></i> Kosong</span><span><i class="legend-dot occupied"></i> Terisi</span></div></section>
+        <section class="parking-layout">
+          <article class="panel parking-map-panel">
+            <div class="panel-heading"><div><h3>Denah Slot Parkir</h3><p>Tampilan ketersediaan area parkir</p></div><span class="live-badge"><i></i> LIVE</span></div>
+            <div class="parking-map">
+              <div class="map-road"><span>JALUR KENDARAAN</span><div class="road-dashes"></div></div>
+              <div class="map-slots">
+                <div id="slotA1Card" class="parking-slot slot-free"><div class="slot-header"><span>SLOT A1</span><i id="slotA1Indicator"></i></div><div class="slot-car" aria-hidden="true"><span class="car-window"></span><span class="wheel wheel-left"></span><span class="wheel wheel-right"></span></div><strong id="slotA1Title">MENUNGGU DATA</strong><small id="slotA1Description">Sensor IR A1</small></div>
+                <div id="slotA2Card" class="parking-slot slot-free"><div class="slot-header"><span>SLOT A2</span><i id="slotA2Indicator"></i></div><div class="slot-car" aria-hidden="true"><span class="car-window"></span><span class="wheel wheel-left"></span><span class="wheel wheel-right"></span></div><strong id="slotA2Title">MENUNGGU DATA</strong><small id="slotA2Description">Sensor IR A2</small></div>
+              </div>
+              <div class="map-exit"><span>←</span> AREA KELUAR / MASUK <span>→</span></div>
+            </div>
+            <div class="map-foot"><span><b>2</b> Total slot</span><span><b id="mapAvailable">--</b> Tersedia</span><span><b id="mapOccupied">--</b> Terisi</span></div>
+          </article>
+
+          <article class="panel gate-panel">
+            <div class="panel-heading"><div><h3>Status Gerbang</h3><p>Pemantauan dua palang otomatis</p></div><span class="gate-emblem">⌁</span></div>
+            <div class="gate-status-row"><div class="gate-visual entry-visual">⇥</div><div class="gate-label"><strong>Gerbang Masuk</strong><small>Servo masuk · RFID 1</small></div><span id="entryGateState" class="gate-state gate-closed">TIDAK DIKETAHUI</span></div>
+            <div class="gate-status-row"><div class="gate-visual exit-visual">⇤</div><div class="gate-label"><strong>Gerbang Keluar</strong><small>Servo keluar · RFID 2</small></div><span id="exitGateState" class="gate-state gate-closed">TIDAK DIKETAHUI</span></div>
+            <div id="adminControls" class="admin-controls hidden">
+              <div class="control-heading"><div><p class="eyebrow">ADMIN CONTROL</p><h4>Kontrol Palang</h4></div><span class="admin-pill">ADMIN</span></div>
+              <button id="openEntryButton" class="gate-action" type="button" disabled><span>⇥</span><span>Buka Palang Masuk</span><b>→</b></button>
+              <button id="openExitButton" class="gate-action secondary-action" type="button" disabled><span>⇤</span><span>Buka Palang Keluar</span><b>→</b></button>
+              <p class="control-note">Perintah dikirim ke ESP32 melalui Firebase. Gerbang tetap mengikuti logika sensor ultrasonik perangkat.</p>
+            </div>
+            <div id="userControlNote" class="user-control-note">Mode User: kamu dapat memantau status parkir dan gerbang, tetapi tidak dapat mengirim perintah kontrol.</div>
+          </article>
+        </section>
+
+        <section id="sensors" class="section-heading section-anchor"><div><p class="eyebrow">DEVICE TELEMETRY</p><h2>Monitoring Sensor</h2><p class="section-subtitle">Pembacaan sensor yang dikirim langsung oleh ESP32.</p></div><span class="sensor-note">Update dari perangkat</span></section>
+        <section class="sensor-grid">
+          <article class="panel sensor-panel"><div class="sensor-card-head"><div class="sensor-icon">⌁</div><div><strong>HC-SR04 Gerbang Masuk</strong><small>Ultrasonik · Trigger/Echo</small></div><span id="entrySensorBadge" class="sensor-badge">OFFLINE</span></div><div class="distance-reading"><strong id="entryDistance">--</strong><span>cm</span></div><div class="distance-track"><i id="entryDistanceBar"></i></div><div class="sensor-bottom"><span>Sensor jarak masuk</span><span id="entryDistanceState">Menunggu data</span></div></article>
+          <article class="panel sensor-panel"><div class="sensor-card-head"><div class="sensor-icon">⌁</div><div><strong>HC-SR04 Gerbang Keluar</strong><small>Ultrasonik · Trigger/Echo</small></div><span id="exitSensorBadge" class="sensor-badge">OFFLINE</span></div><div class="distance-reading"><strong id="exitDistance">--</strong><span>cm</span></div><div class="distance-track"><i id="exitDistanceBar"></i></div><div class="sensor-bottom"><span>Sensor jarak keluar</span><span id="exitDistanceState">Menunggu data</span></div></article>
+        </section>
+        <section class="ir-status-panel panel"><div class="panel-heading"><div><h3>Status Sensor IR per Slot</h3><p>Sensor inframerah untuk deteksi kendaraan di area parkir.</p></div><span class="ir-icon">◉</span></div><div class="ir-grid"><div class="ir-row"><div class="ir-sensor-icon">IR</div><div><strong>Sensor IR A1</strong><small id="irA1Detail">Menunggu pembacaan</small></div><span id="irA1Status" class="ir-state unknown">UNKNOWN</span></div><div class="ir-row"><div class="ir-sensor-icon">IR</div><div><strong>Sensor IR A2</strong><small id="irA2Detail">Menunggu pembacaan</small></div><span id="irA2Status" class="ir-state unknown">UNKNOWN</span></div></div></section>
+
+        <section id="activity" class="section-heading section-anchor"><div><p class="eyebrow">SYSTEM HISTORY</p><h2>Log Aktivitas</h2><p class="section-subtitle">Riwayat perubahan status yang diterima dashboard ini.</p></div><button id="clearLogButton" class="text-button" type="button">Bersihkan log</button></section>
+        <section class="panel activity-panel"><div class="activity-header"><div><strong>Aktivitas Terbaru</strong><small>Perubahan sensor, gerbang, dan koneksi</small></div><span class="log-count" id="logCount">0 EVENT</span></div><div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>WAKTU</th><th>JENIS</th><th>AKTIVITAS</th><th>STATUS</th></tr></thead><tbody id="activityBody"><tr class="empty-row"><td colspan="4">Belum ada aktivitas. Data akan muncul setelah ESP32 terhubung.</td></tr></tbody></table></div><p class="local-log-note">Catatan: log ini disimpan di browser perangkat yang sedang digunakan, bukan di Firebase.</p></section>
+
+        <section id="settings" class="section-heading section-anchor"><div><p class="eyebrow">SYSTEM PREFERENCES</p><h2>Pengaturan & Sinkronisasi</h2><p class="section-subtitle">Informasi konfigurasi dan status koneksi database.</p></div></section>
+        <section class="settings-grid">
+          <article class="panel settings-panel"><div class="panel-heading"><div><h3>Firebase Connection</h3><p>Status integrasi database</p></div><div class="firebase-mark">✦</div></div><div class="setting-row"><span>Project ID</span><strong id="firebaseProjectLabel">Belum dikonfigurasi</strong></div><div class="setting-row"><span>Realtime Database</span><strong id="databaseHostLabel">Belum dikonfigurasi</strong></div><div class="setting-row"><span>Authentication</span><strong>Admin Email / Password</strong></div><div class="setting-row"><span>Database Path</span><strong>/parking/status</strong></div></article>
+          <article class="panel settings-panel"><div class="panel-heading"><div><h3>Informasi Perangkat</h3><p>Konfigurasi sistem parkir</p></div><div class="device-mark">⌘</div></div><div class="setting-row"><span>Microcontroller</span><strong>ESP32-S3-N16R8</strong></div><div class="setting-row"><span>Jumlah Slot</span><strong>2 Slot (A1 & A2)</strong></div><div class="setting-row"><span>RFID</span><strong>2 Reader RC522</strong></div><div class="setting-row"><span>Sensor</span><strong>2 IR + 2 HC-SR04</strong></div></article>
+        </section>
+
+        <footer class="app-footer"><span>SMARTPARK <b>·</b> SMART PARKING IOT</span><span>ESP32-S3 · FIREBASE REALTIME DATABASE</span></footer>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
